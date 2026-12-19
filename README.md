@@ -8,7 +8,19 @@
 
 [Download the Power BI report](powerbi/StyleViet.pbix?raw=true) · [Explore the SQL analysis](sql/) · [Review the Python workflow](analysis.py)
 
-**Explore:** [📊 Dashboard](#dashboard-preview) · [🛠 SQL analysis](#sql-analysis) · [💡 Key insights](#key-insights) · [🎯 Call to action](#call-to-action) · [📈 Budget simulation](#budget-reallocation-simulation)
+## Table of Contents
+
+- [Project Overview](#project-overview)
+- [Business Objectives](#business-objectives)
+- [Dataset Overview & Data Quality](#dataset-overview--data-quality)
+- [Tools & Technologies](#tools--technologies)
+- [Analytical Methodology](#analytical-methodology)
+- [Dashboard Preview](#dashboard-preview)
+- [Key Insights](#key-insights)
+- [Call to Action](#call-to-action)
+- [Budget Reallocation Simulation](#budget-reallocation-simulation)
+- [Business Recommendations](#business-recommendations)
+- [Assumptions & Limitations](#assumptions--limitations)
 
 ## Project Overview
 
@@ -34,8 +46,6 @@ The supplied StyleViet educational dataset contains **150 simulated campaigns**,
 - I recalculated ratios from base fields, corrected four reported ROAS discrepancies beyond rounding tolerance and checked date order, platform-specific score applicability and the order of funnel counts.
 - I retained large observations for review. The snapshot includes active and paused campaigns. Completed campaigns alone returned 1.94×.
 
-The original CSV and third-party guide are omitted because redistribution permission was not verified. The PBIX includes a processed, campaign-level snapshot for interactive review. There are no customer-level records.
-
 ## Tools & Technologies
 
 | Tool | Role |
@@ -52,76 +62,6 @@ The original CSV and third-party guide are omitted because redistribution permis
 4. **Test decisions.** [Scenario calculations](scenario.py) hold spend constant. A disconnected plan table changes the proposed allocation without changing historical KPIs.
 
 All aggregate ratios use totals. ROAS divides sales by spend, CTR divides clicks by impressions, CVR divides conversions by clicks, CPC divides spend by clicks and CPA divides spend by conversions. A zero denominator returns a blank. The campaign revenue gap sums positive shortfalls to 3× spend. It is a prioritization measure, not a forecast of recoverable sales.
-
-To reproduce the analysis with authorized source access, place `StyleViet_2024_Campaign_Dataset.csv` in `data/raw/`. Use Python 3.11 with pandas, numpy and pyodbc, ODBC Driver 17 for SQL Server and a Windows-authenticated SQL Server instance. Set `STYLE_SQL` to the instance name and run `python analysis.py`. The workflow executes the six SQL scripts using session-local tables and writes local CSV results. The PBIX can be explored independently.
-
-## SQL Analysis
-
-The following simplified excerpts show how the original SQL Server workflow supports business decisions. They use the session-local `#clean` table created by the cleaning workflow. See the full [descriptive](sql/04_descriptive_analysis.sql) and [diagnostic](sql/05_diagnostic_analysis.sql) scripts.
-
-<details>
-<summary><b>01 · Channel performance — where to allocate budget?</b></summary>
-
-```sql
-SELECT channel,
-       COUNT(*) AS campaigns,
-       SUM(spend_vnd) AS spend_vnd,
-       SUM(revenue_vnd) AS revenue_vnd,
-       1e0 * SUM(revenue_vnd) / NULLIF(SUM(spend_vnd), 0) AS ROAS
-FROM #clean
-GROUP BY channel;
-```
-
-**Insight:** Google Ads achieved 3.05× ROAS versus Facebook Ads at 1.75×, while Facebook accounted for 56.7% of spend.
-
-**Action:** Pilot a 5% transfer of Facebook spend to Google and monitor marginal ROAS, CPA and CVR.
-
-</details>
-
-<details>
-<summary><b>02 · Quarterly conversion efficiency — why did Q3 underperform?</b></summary>
-
-```sql
-SELECT quarter,
-       1e0 * 100 * SUM(conversions) / NULLIF(SUM(clicks), 0) AS CVR,
-       1e0 * SUM(spend_vnd) / NULLIF(SUM(clicks), 0) AS CPC,
-       1e0 * SUM(spend_vnd) / NULLIF(SUM(conversions), 0) AS CPA,
-       1e0 * SUM(revenue_vnd) / NULLIF(SUM(spend_vnd), 0) AS ROAS
-FROM #clean
-GROUP BY quarter
-ORDER BY quarter;
-```
-
-**Insight:** Q3 CPC fell from VND 1,717 to 1,280, but CVR declined from 0.611% to 0.375% and CPA increased from VND 281,125 to 341,229.
-
-**Action:** Verify purchase tracking and A/B test mobile product pages; the data does not prove the cause of the decline.
-
-</details>
-
-<details>
-<summary><b>03 · Campaign efficiency matrix — which campaigns need review?</b></summary>
-
-```sql
-SELECT *,
-       CASE WHEN spend_vnd >= med THEN 'High' ELSE 'Low' END
-       + ' spend / ' +
-       CASE WHEN ROAS >= 3 THEN 'High' ELSE 'Low' END + ' ROAS' AS quadrant,
-       3 * spend_vnd - revenue_vnd AS gap_vnd
-INTO #matrix
-FROM (
-    SELECT *, PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY spend_vnd)
-              OVER () AS med
-    FROM #clean
-) a;
-
-SELECT * FROM #matrix ORDER BY gap_vnd DESC;
-```
-
-**Insight:** 60 high-spend, low-ROAS campaigns returned 0.99× on VND 3.33B of spend. A positive `gap_vnd` indicates a shortfall against the 3× target.
-
-**Action:** Review these campaigns first, considering their objectives and assisted conversions before changing budgets.
-
-</details>
 
 ## Dashboard Preview
 
