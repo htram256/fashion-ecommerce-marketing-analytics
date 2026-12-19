@@ -2,9 +2,13 @@
 
 [English](README.md) | **Tiếng Việt**
 
+![SQL Server](https://img.shields.io/badge/SQL%20Server-CC2927?style=for-the-badge) ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white) ![Pandas](https://img.shields.io/badge/Pandas-150458?style=for-the-badge&logo=pandas&logoColor=white) ![Power BI](https://img.shields.io/badge/Power%20BI-F2C811?style=for-the-badge&logo=powerbi&logoColor=black) ![DAX](https://img.shields.io/badge/DAX-7C3AED?style=for-the-badge)
+
 **Doanh nghiệp thời trang nên phân bổ đồng quảng cáo tiếp theo vào đâu?** Trong tình huống mô phỏng năm 2024, Google Ads đạt ROAS 3,05×, trong khi Facebook Ads chiếm 56,7% chi phí nhưng chỉ đạt 1,75×. Bên cạnh việc thử nghiệm tái phân bổ ngân sách, dự án tập trung đánh giá hiệu quả chuyển đổi lượt nhấp thành đơn hàng.
 
 [Tải báo cáo Power BI](powerbi/StyleViet.pbix?raw=true) · [Khám phá SQL](sql/) · [Quy trình Python](analysis.py)
+
+**Khám phá:** [📊 Dashboard](#5-dashboard-power-bi) · [🛠 Phân tích SQL](#phân-tích-sql) · [💡 Insight](#6-phát-hiện-và-ý-nghĩa-kinh-doanh) · [🎯 Hành động](#7-call-to-action--đề-xuất-hành-động) · [📈 Mô phỏng ngân sách](#8-mô-phỏng-tái-phân-bổ-ngân-sách)
 
 ## 1. Tổng quan dự án
 
@@ -60,6 +64,74 @@ Mẫu số bằng 0 trả về giá trị trống. Khoảng cách doanh thu tớ
 ### Tái lập phân tích
 
 Khi có quyền sử dụng nguồn dữ liệu, đặt StyleViet_2024_Campaign_Dataset.csv trong data/raw/. Sử dụng Python 3.11, pandas, numpy, pyodbc, ODBC Driver 17 for SQL Server và SQL Server xác thực Windows. Đặt biến môi trường STYLE_SQL theo tên instance rồi chạy python analysis.py. Quy trình chạy 6 script SQL bằng bảng cục bộ theo phiên và ghi kết quả CSV trên máy. PBIX có thể xem độc lập.
+
+### Phân tích SQL
+
+Ba đoạn truy vấn rút gọn dưới đây minh họa cách SQL Server hỗ trợ quyết định kinh doanh. Các truy vấn sử dụng bảng tạm `#clean` đã được tạo trong quy trình làm sạch. Xem đầy đủ tại [SQL mô tả](sql/04_descriptive_analysis.sql) và [SQL chẩn đoán](sql/05_diagnostic_analysis.sql).
+
+<details>
+<summary><b>01 · Hiệu quả theo kênh — nên phân bổ ngân sách vào đâu?</b></summary>
+
+```sql
+SELECT channel,
+       COUNT(*) AS campaigns,
+       SUM(spend_vnd) AS spend_vnd,
+       SUM(revenue_vnd) AS revenue_vnd,
+       1e0 * SUM(revenue_vnd) / NULLIF(SUM(spend_vnd), 0) AS ROAS
+FROM #clean
+GROUP BY channel;
+```
+
+**Insight:** Google Ads đạt ROAS 3,05× so với Facebook Ads 1,75×, trong khi Facebook chiếm 56,7% chi phí.
+
+**Hành động:** Thử chuyển 5% chi phí Facebook sang Google; theo dõi ROAS biên, CPA và CVR.
+
+</details>
+
+<details>
+<summary><b>02 · Hiệu quả chuyển đổi theo quý — vì sao quý III suy giảm?</b></summary>
+
+```sql
+SELECT quarter,
+       1e0 * 100 * SUM(conversions) / NULLIF(SUM(clicks), 0) AS CVR,
+       1e0 * SUM(spend_vnd) / NULLIF(SUM(clicks), 0) AS CPC,
+       1e0 * SUM(spend_vnd) / NULLIF(SUM(conversions), 0) AS CPA,
+       1e0 * SUM(revenue_vnd) / NULLIF(SUM(spend_vnd), 0) AS ROAS
+FROM #clean
+GROUP BY quarter
+ORDER BY quarter;
+```
+
+**Insight:** CPC quý III giảm từ 1.717 xuống 1.280 VND, nhưng CVR giảm từ 0,611% xuống 0,375% và CPA tăng từ 281.125 lên 341.229 VND.
+
+**Hành động:** Kiểm tra tracking sự kiện mua hàng và A/B test trang sản phẩm trên điện thoại; dữ liệu chưa chứng minh nguyên nhân suy giảm.
+
+</details>
+
+<details>
+<summary><b>03 · Ma trận hiệu quả — nên rà soát chiến dịch nào?</b></summary>
+
+```sql
+SELECT *,
+       CASE WHEN spend_vnd >= med THEN 'High' ELSE 'Low' END
+       + ' spend / ' +
+       CASE WHEN ROAS >= 3 THEN 'High' ELSE 'Low' END + ' ROAS' AS quadrant,
+       3 * spend_vnd - revenue_vnd AS gap_vnd
+INTO #matrix
+FROM (
+    SELECT *, PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY spend_vnd)
+              OVER () AS med
+    FROM #clean
+) a;
+
+SELECT * FROM #matrix ORDER BY gap_vnd DESC;
+```
+
+**Insight:** 60 chiến dịch chi phí cao, ROAS thấp chỉ đạt 0,99× với 3,33 tỷ VND chi phí. `gap_vnd` dương thể hiện phần thiếu hụt so với mục tiêu 3×.
+
+**Hành động:** Ưu tiên rà soát nhóm này, xem xét mục tiêu chiến dịch và chuyển đổi hỗ trợ trước khi điều chỉnh ngân sách.
+
+</details>
 
 ## 5. Dashboard Power BI
 
