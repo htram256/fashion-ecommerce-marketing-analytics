@@ -1,3 +1,5 @@
+**English** | [Tiếng Việt](README.vi.md)
+
 # StyleViet | Fashion e-commerce marketing analytics
 
 **Where should a fashion seller spend the next advertising đồng?** In this simulated 2024 case, Google Ads returned **3.05×** in attributed sales per đồng spent. Facebook Ads took **56.7%** of spend and returned **1.75×**. A small budget transfer is worth testing, but the larger issue is how efficiently clicks become orders.
