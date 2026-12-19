@@ -1,0 +1,122 @@
+SELECT COUNT(*) campaigns, SUM(budget_vnd) budget_vnd,SUM(spend_vnd) spend_vnd,SUM(impressions) impressions,SUM(clicks) clicks,SUM(conversions) conversions,SUM(revenue_vnd) revenue_vnd,
+1e0*100*SUM(clicks)/NULLIF(SUM(impressions),0) [CTR],
+1e0*100*SUM(conversions)/NULLIF(SUM(clicks),0) [CVR],
+1e0*1*SUM(spend_vnd)/NULLIF(SUM(clicks),0) [CPC],
+1e0*1*SUM(spend_vnd)/NULLIF(SUM(conversions),0) [CPA],
+1e0*1000*SUM(spend_vnd)/NULLIF(SUM(impressions),0) [CPM],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(spend_vnd),0) [ROAS],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(conversions),0) [AOV],
+1e0*100*SUM(spend_vnd)/NULLIF(SUM(budget_vnd),0) [Utilization],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(clicks),0) [RPC], SUM(revenue_vnd)*1e0/SUM(SUM(revenue_vnd)) OVER() revenue_share FROM #clean;
+
+SELECT *, spend_vnd*1e0/NULLIF(LAG(spend_vnd) OVER(ORDER BY month),0)-1 spend_vnd_growth,revenue_vnd*1e0/NULLIF(LAG(revenue_vnd) OVER(ORDER BY month),0)-1 revenue_vnd_growth,ROAS*1e0/NULLIF(LAG(ROAS) OVER(ORDER BY month),0)-1 ROAS_growth FROM (
+SELECT month, COUNT(*) campaigns, SUM(budget_vnd) budget_vnd,SUM(spend_vnd) spend_vnd,SUM(impressions) impressions,SUM(clicks) clicks,SUM(conversions) conversions,SUM(revenue_vnd) revenue_vnd,
+1e0*100*SUM(clicks)/NULLIF(SUM(impressions),0) [CTR],
+1e0*100*SUM(conversions)/NULLIF(SUM(clicks),0) [CVR],
+1e0*1*SUM(spend_vnd)/NULLIF(SUM(clicks),0) [CPC],
+1e0*1*SUM(spend_vnd)/NULLIF(SUM(conversions),0) [CPA],
+1e0*1000*SUM(spend_vnd)/NULLIF(SUM(impressions),0) [CPM],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(spend_vnd),0) [ROAS],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(conversions),0) [AOV],
+1e0*100*SUM(spend_vnd)/NULLIF(SUM(budget_vnd),0) [Utilization],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(clicks),0) [RPC], SUM(revenue_vnd)*1e0/SUM(SUM(revenue_vnd)) OVER() revenue_share FROM #clean GROUP BY month) t;
+
+SELECT *, spend_vnd*1e0/NULLIF(LAG(spend_vnd) OVER(ORDER BY quarter),0)-1 spend_vnd_growth,revenue_vnd*1e0/NULLIF(LAG(revenue_vnd) OVER(ORDER BY quarter),0)-1 revenue_vnd_growth,ROAS*1e0/NULLIF(LAG(ROAS) OVER(ORDER BY quarter),0)-1 ROAS_growth FROM (
+SELECT quarter, COUNT(*) campaigns, SUM(budget_vnd) budget_vnd,SUM(spend_vnd) spend_vnd,SUM(impressions) impressions,SUM(clicks) clicks,SUM(conversions) conversions,SUM(revenue_vnd) revenue_vnd,
+1e0*100*SUM(clicks)/NULLIF(SUM(impressions),0) [CTR],
+1e0*100*SUM(conversions)/NULLIF(SUM(clicks),0) [CVR],
+1e0*1*SUM(spend_vnd)/NULLIF(SUM(clicks),0) [CPC],
+1e0*1*SUM(spend_vnd)/NULLIF(SUM(conversions),0) [CPA],
+1e0*1000*SUM(spend_vnd)/NULLIF(SUM(impressions),0) [CPM],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(spend_vnd),0) [ROAS],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(conversions),0) [AOV],
+1e0*100*SUM(spend_vnd)/NULLIF(SUM(budget_vnd),0) [Utilization],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(clicks),0) [RPC], SUM(revenue_vnd)*1e0/SUM(SUM(revenue_vnd)) OVER() revenue_share FROM #clean GROUP BY quarter) t;
+
+SELECT channel, COUNT(*) campaigns, SUM(budget_vnd) budget_vnd,SUM(spend_vnd) spend_vnd,SUM(impressions) impressions,SUM(clicks) clicks,SUM(conversions) conversions,SUM(revenue_vnd) revenue_vnd,
+1e0*100*SUM(clicks)/NULLIF(SUM(impressions),0) [CTR],
+1e0*100*SUM(conversions)/NULLIF(SUM(clicks),0) [CVR],
+1e0*1*SUM(spend_vnd)/NULLIF(SUM(clicks),0) [CPC],
+1e0*1*SUM(spend_vnd)/NULLIF(SUM(conversions),0) [CPA],
+1e0*1000*SUM(spend_vnd)/NULLIF(SUM(impressions),0) [CPM],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(spend_vnd),0) [ROAS],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(conversions),0) [AOV],
+1e0*100*SUM(spend_vnd)/NULLIF(SUM(budget_vnd),0) [Utilization],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(clicks),0) [RPC], SUM(revenue_vnd)*1e0/SUM(SUM(revenue_vnd)) OVER() revenue_share FROM #clean GROUP BY channel;
+
+SELECT campaign_type, COUNT(*) campaigns, SUM(budget_vnd) budget_vnd,SUM(spend_vnd) spend_vnd,SUM(impressions) impressions,SUM(clicks) clicks,SUM(conversions) conversions,SUM(revenue_vnd) revenue_vnd,
+1e0*100*SUM(clicks)/NULLIF(SUM(impressions),0) [CTR],
+1e0*100*SUM(conversions)/NULLIF(SUM(clicks),0) [CVR],
+1e0*1*SUM(spend_vnd)/NULLIF(SUM(clicks),0) [CPC],
+1e0*1*SUM(spend_vnd)/NULLIF(SUM(conversions),0) [CPA],
+1e0*1000*SUM(spend_vnd)/NULLIF(SUM(impressions),0) [CPM],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(spend_vnd),0) [ROAS],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(conversions),0) [AOV],
+1e0*100*SUM(spend_vnd)/NULLIF(SUM(budget_vnd),0) [Utilization],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(clicks),0) [RPC], SUM(revenue_vnd)*1e0/SUM(SUM(revenue_vnd)) OVER() revenue_share FROM #clean GROUP BY campaign_type;
+
+SELECT ad_format, COUNT(*) campaigns, SUM(budget_vnd) budget_vnd,SUM(spend_vnd) spend_vnd,SUM(impressions) impressions,SUM(clicks) clicks,SUM(conversions) conversions,SUM(revenue_vnd) revenue_vnd,
+1e0*100*SUM(clicks)/NULLIF(SUM(impressions),0) [CTR],
+1e0*100*SUM(conversions)/NULLIF(SUM(clicks),0) [CVR],
+1e0*1*SUM(spend_vnd)/NULLIF(SUM(clicks),0) [CPC],
+1e0*1*SUM(spend_vnd)/NULLIF(SUM(conversions),0) [CPA],
+1e0*1000*SUM(spend_vnd)/NULLIF(SUM(impressions),0) [CPM],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(spend_vnd),0) [ROAS],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(conversions),0) [AOV],
+1e0*100*SUM(spend_vnd)/NULLIF(SUM(budget_vnd),0) [Utilization],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(clicks),0) [RPC], SUM(revenue_vnd)*1e0/SUM(SUM(revenue_vnd)) OVER() revenue_share FROM #clean GROUP BY ad_format;
+
+SELECT objective, COUNT(*) campaigns, SUM(budget_vnd) budget_vnd,SUM(spend_vnd) spend_vnd,SUM(impressions) impressions,SUM(clicks) clicks,SUM(conversions) conversions,SUM(revenue_vnd) revenue_vnd,
+1e0*100*SUM(clicks)/NULLIF(SUM(impressions),0) [CTR],
+1e0*100*SUM(conversions)/NULLIF(SUM(clicks),0) [CVR],
+1e0*1*SUM(spend_vnd)/NULLIF(SUM(clicks),0) [CPC],
+1e0*1*SUM(spend_vnd)/NULLIF(SUM(conversions),0) [CPA],
+1e0*1000*SUM(spend_vnd)/NULLIF(SUM(impressions),0) [CPM],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(spend_vnd),0) [ROAS],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(conversions),0) [AOV],
+1e0*100*SUM(spend_vnd)/NULLIF(SUM(budget_vnd),0) [Utilization],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(clicks),0) [RPC], SUM(revenue_vnd)*1e0/SUM(SUM(revenue_vnd)) OVER() revenue_share FROM #clean GROUP BY objective;
+
+SELECT target_age, COUNT(*) campaigns, SUM(budget_vnd) budget_vnd,SUM(spend_vnd) spend_vnd,SUM(impressions) impressions,SUM(clicks) clicks,SUM(conversions) conversions,SUM(revenue_vnd) revenue_vnd,
+1e0*100*SUM(clicks)/NULLIF(SUM(impressions),0) [CTR],
+1e0*100*SUM(conversions)/NULLIF(SUM(clicks),0) [CVR],
+1e0*1*SUM(spend_vnd)/NULLIF(SUM(clicks),0) [CPC],
+1e0*1*SUM(spend_vnd)/NULLIF(SUM(conversions),0) [CPA],
+1e0*1000*SUM(spend_vnd)/NULLIF(SUM(impressions),0) [CPM],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(spend_vnd),0) [ROAS],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(conversions),0) [AOV],
+1e0*100*SUM(spend_vnd)/NULLIF(SUM(budget_vnd),0) [Utilization],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(clicks),0) [RPC], SUM(revenue_vnd)*1e0/SUM(SUM(revenue_vnd)) OVER() revenue_share FROM #clean GROUP BY target_age;
+
+SELECT target_gender, COUNT(*) campaigns, SUM(budget_vnd) budget_vnd,SUM(spend_vnd) spend_vnd,SUM(impressions) impressions,SUM(clicks) clicks,SUM(conversions) conversions,SUM(revenue_vnd) revenue_vnd,
+1e0*100*SUM(clicks)/NULLIF(SUM(impressions),0) [CTR],
+1e0*100*SUM(conversions)/NULLIF(SUM(clicks),0) [CVR],
+1e0*1*SUM(spend_vnd)/NULLIF(SUM(clicks),0) [CPC],
+1e0*1*SUM(spend_vnd)/NULLIF(SUM(conversions),0) [CPA],
+1e0*1000*SUM(spend_vnd)/NULLIF(SUM(impressions),0) [CPM],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(spend_vnd),0) [ROAS],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(conversions),0) [AOV],
+1e0*100*SUM(spend_vnd)/NULLIF(SUM(budget_vnd),0) [Utilization],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(clicks),0) [RPC], SUM(revenue_vnd)*1e0/SUM(SUM(revenue_vnd)) OVER() revenue_share FROM #clean GROUP BY target_gender;
+
+SELECT product_category, COUNT(*) campaigns, SUM(budget_vnd) budget_vnd,SUM(spend_vnd) spend_vnd,SUM(impressions) impressions,SUM(clicks) clicks,SUM(conversions) conversions,SUM(revenue_vnd) revenue_vnd,
+1e0*100*SUM(clicks)/NULLIF(SUM(impressions),0) [CTR],
+1e0*100*SUM(conversions)/NULLIF(SUM(clicks),0) [CVR],
+1e0*1*SUM(spend_vnd)/NULLIF(SUM(clicks),0) [CPC],
+1e0*1*SUM(spend_vnd)/NULLIF(SUM(conversions),0) [CPA],
+1e0*1000*SUM(spend_vnd)/NULLIF(SUM(impressions),0) [CPM],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(spend_vnd),0) [ROAS],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(conversions),0) [AOV],
+1e0*100*SUM(spend_vnd)/NULLIF(SUM(budget_vnd),0) [Utilization],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(clicks),0) [RPC], SUM(revenue_vnd)*1e0/SUM(SUM(revenue_vnd)) OVER() revenue_share FROM #clean GROUP BY product_category;
+
+SELECT status, COUNT(*) campaigns, SUM(budget_vnd) budget_vnd,SUM(spend_vnd) spend_vnd,SUM(impressions) impressions,SUM(clicks) clicks,SUM(conversions) conversions,SUM(revenue_vnd) revenue_vnd,
+1e0*100*SUM(clicks)/NULLIF(SUM(impressions),0) [CTR],
+1e0*100*SUM(conversions)/NULLIF(SUM(clicks),0) [CVR],
+1e0*1*SUM(spend_vnd)/NULLIF(SUM(clicks),0) [CPC],
+1e0*1*SUM(spend_vnd)/NULLIF(SUM(conversions),0) [CPA],
+1e0*1000*SUM(spend_vnd)/NULLIF(SUM(impressions),0) [CPM],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(spend_vnd),0) [ROAS],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(conversions),0) [AOV],
+1e0*100*SUM(spend_vnd)/NULLIF(SUM(budget_vnd),0) [Utilization],
+1e0*1*SUM(revenue_vnd)/NULLIF(SUM(clicks),0) [RPC], SUM(revenue_vnd)*1e0/SUM(SUM(revenue_vnd)) OVER() revenue_share FROM #clean GROUP BY status;
