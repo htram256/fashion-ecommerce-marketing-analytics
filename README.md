@@ -36,6 +36,8 @@ ROAS is total attributed revenue divided by total ad spend. Campaigns are groupe
 
 ## 1. Marketing Overview
 
+![Marketing Overview](dashboard/overview-2024.png)
+
 **What happened?** Annual ROAS was **2.10×**, below the 3× target. Only Q4 exceeded the target, reaching 4.62×.
 
 - Google Ads returned 3.05× compared with Facebook Ads at 1.75×.
@@ -45,6 +47,8 @@ ROAS is total attributed revenue divided by total ad spend. Campaigns are groupe
 **Action:** Review the Q3 spend mix before increasing the total budget. Prioritize product testing after checking margins, returns and inventory availability.
 
 ## 2. Campaign Analysis
+
+![Campaign Analysis](dashboard/audience-2024.png)
 
 **Why did Q3 efficiency fall?** Spend rose 62% from Q2 to Q3, but attributed revenue grew only 24%. ROAS fell from 1.51× to 1.16×.
 
@@ -59,6 +63,8 @@ Awareness spend increased from VND 317M to 910M while the share of higher-ROAS R
 **Action:** Review Awareness coverage goals and test a gradual shift in budget. Check conversion tracking and CVR before scaling.
 
 ## 3. Budget Optimization
+
+![Budget Optimization (10-point scenario)](dashboard/budget-2024.png)
 
 **What should we test?** Shift 5 or 10 percentage points of total spend from Awareness to Retargeting, keeping overall spend and the Performance budget unchanged.
 

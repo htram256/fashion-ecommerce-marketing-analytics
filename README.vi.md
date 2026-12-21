@@ -36,6 +36,8 @@ ROAS = tổng doanh thu từ quảng cáo / tổng chi phí quảng cáo. Tháng
 
 ## 1. Tổng quan hiệu quả
 
+![Tổng quan hiệu quả](dashboard/overview-2024.png)
+
 **Kết quả:** ROAS cả năm đạt **2,10×**, chưa đạt mục tiêu 3×. Chỉ quý IV vượt mục tiêu, với ROAS 4,62×.
 
 - Google Ads đạt ROAS 3,05× so với Facebook Ads 1,75×.
@@ -45,6 +47,8 @@ ROAS = tổng doanh thu từ quảng cáo / tổng chi phí quảng cáo. Tháng
 **Đề xuất:** Rà soát cơ cấu chi phí quý III trước khi tăng tổng ngân sách. Ưu tiên thử nghiệm các nhóm sản phẩm tốt sau khi kiểm tra biên lợi nhuận, tỷ lệ hoàn hàng và tồn kho.
 
 ## 2. Phân tích chiến dịch
+
+![Phân tích chiến dịch](dashboard/audience-2024.png)
 
 **Vì sao ROAS quý III giảm?** Chi phí tăng 62% so với quý II, nhưng doanh thu chỉ tăng 24%. ROAS giảm từ 1,51× xuống 1,16×.
 
@@ -59,6 +63,8 @@ Ngân sách Awareness tăng từ 317 lên 910 triệu VND, trong khi tỷ trọn
 **Đề xuất:** Rà soát mục tiêu độ phủ Awareness, thử điều chỉnh tỷ trọng chi phí và kiểm tra tracking chuyển đổi, CVR trước khi mở rộng ngân sách.
 
 ## 3. Tối ưu ngân sách
+
+![Tối ưu ngân sách (kịch bản 10 điểm)](dashboard/budget-2024.png)
 
 **Nên thử gì?** Chuyển 5 hoặc 10 điểm phần trăm tổng chi từ Awareness sang Retargeting, giữ nguyên tổng ngân sách và ngân sách Performance.
 
