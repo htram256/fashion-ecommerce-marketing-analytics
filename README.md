@@ -4,7 +4,7 @@
 
 ![SQL Server](https://img.shields.io/badge/SQL%20Server-CC2927?style=for-the-badge) ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white) ![Pandas](https://img.shields.io/badge/Pandas-150458?style=for-the-badge&logo=pandas&logoColor=white) ![Power BI](https://img.shields.io/badge/Power%20BI-F2C811?style=for-the-badge&logo=powerbi&logoColor=black) ![DAX](https://img.shields.io/badge/DAX-7C3AED?style=for-the-badge)
 
-An analysis of StyleViet's 2024 advertising performance, focusing on channel efficiency, campaign conversion and budget allocation.
+An analysis of advertising performance in 2024: what drove ROAS, why efficiency fell in Q3, and how to test a better allocation of the existing budget.
 
 [Download Power BI](powerbi/StyleViet.pbix?raw=true) · [SQL scripts](sql/) · [Python analysis](analysis.py) · [Dataset source](https://madzynguyen.com/marketing-campaign-analysis-guidebook-pt-1/)
 
@@ -13,7 +13,7 @@ An analysis of StyleViet's 2024 advertising performance, focusing on channel eff
 - [Project Overview](#project-overview)
 - [Dataset & Methodology](#dataset--methodology)
 - [Marketing Overview](#1-marketing-overview)
-- [Campaign & Audience Analysis](#2-campaign--audience-analysis)
+- [Campaign Analysis](#2-campaign-analysis)
 - [Budget Optimization](#3-budget-optimization)
 
 ## Project Overview
@@ -22,85 +22,54 @@ An analysis of StyleViet's 2024 advertising performance, focusing on channel eff
 |---:|---:|---:|---:|---:|
 | VND 5.63B | VND 11.83B | 2.10× | 26,265 | VND 214,279 |
 
-**Business questions**
-
-- Which advertising channels and product categories perform best?
-- Why did Q3 spend rise faster than revenue?
-- How should existing advertising spend be reallocated?
+The interactive report follows three questions: **What happened? Why did performance change? What should we test next?**
 
 ## Dataset & Methodology
 
-**Source:** [StyleViet 2024 – The Future Analyst](https://madzynguyen.com/marketing-campaign-analysis-guidebook-pt-1/). An educational case-study dataset developed from Vietnamese fashion e-commerce benchmarks, covering 150 campaigns, 35 fields, four channels and 12 launch months.
+**Source:** [StyleViet 2024 – The Future Analyst](https://madzynguyen.com/marketing-campaign-analysis-guidebook-pt-1/). Case-study dataset with 150 campaigns, 35 fields and four advertising channels; 146 campaigns have measured performance.
 
-- 146 campaigns had measured performance; four with missing performance data were excluded. Four campaigns with spend and zero conversions were retained.
-- Recalculated KPIs from base fields, corrected four reported ROAS discrepancies and checked dates, funnel counts and platform-specific fields.
-- **SQL Server:** staging, data cleaning, KPI aggregation, period comparisons and campaign ranking.
-- **Python:** source audit, independent reconciliation, mix decomposition and budget scenarios.
-- **Power BI & DAX:** three interactive dashboard pages with filters, campaign review and scenario comparison.
+- **SQL Server:** data cleaning, KPI aggregation, quarterly comparisons and campaign ranking.
+- **Python:** data quality checks, independent reconciliation, ROAS decomposition and budget simulation.
+- **Power BI / DAX:** three interactive pages in Vietnamese with filters and a scenario selector.
 
-ROAS = revenue / spend; CTR = clicks / impressions; CVR = conversions / clicks; CPC = spend / clicks; CPA = spend / conversions. Ratios use aggregate totals. A campaign's results are grouped by launch date.
+ROAS is total attributed revenue divided by total ad spend. Campaigns are grouped by launch month/quarter, not by the date revenue was earned. Four records with missing performance were excluded; measured zero-conversion campaigns were retained.
 
 ## 1. Marketing Overview
 
-![Marketing Overview](dashboard/overview-2024.png)
+**What happened?** Annual ROAS was **2.10×**, below the 3× target. Only Q4 exceeded the target, reaching 4.62×.
 
-**Key findings**
+- Google Ads returned 3.05× compared with Facebook Ads at 1.75×.
+- Shoes (4.28×) and dresses (3.05×) outperformed accessories (0.85×).
+- Retargeting returned 5.98×, compared with Performance at 1.72× and Awareness at 0.43×.
 
-- Google Ads achieved **3.05× ROAS**, while Facebook Ads accounted for **56.7% of spend** but returned only **1.75×**.
-- Q4 contributed **49.72% of annual revenue** with ROAS of 4.62×.
-- Shoes achieved 4.28× ROAS; dresses generated 28.65% of sales at 3.05×. Accessories returned only 0.85×.
+**Action:** Review the Q3 spend mix before increasing the total budget. Prioritize product testing after checking margins, returns and inventory availability.
 
-**Recommendations**
+## 2. Campaign Analysis
 
-- Pilot a controlled shift from Facebook to Google; monitor blended ROAS, marginal ROAS and CPA.
-- Prioritize testing shoes and dresses after checking available sizes, margins and returns. Prepare inventory for peak demand, but validate seasonality before extending the pattern to later years.
+**Why did Q3 efficiency fall?** Spend rose 62% from Q2 to Q3, but attributed revenue grew only 24%. ROAS fell from 1.51× to 1.16×.
 
-## 2. Campaign & Audience Analysis
+| Campaign type | Q2 spend share | Q3 spend share | Q2 ROAS | Q3 ROAS |
+|---|---:|---:|---:|---:|
+| Awareness | 26.1% | 46.1% | 0.56× | 0.30× |
+| Performance | 56.5% | 46.2% | 1.28× | 1.51× |
+| Retargeting | 17.4% | 7.6% | 3.67× | 4.22× |
 
-![Campaign & Audience Analysis](dashboard/audience-2024.png)
+Awareness spend increased from VND 317M to 910M while the share of higher-ROAS Retargeting fell. By campaign type, the accounting decomposition attributes **−0.378×** to the mix change and **+0.025×** to within-type efficiency changes. This describes the change; it does not establish causality.
 
-| Launch quarter | Clicks | Conversions | CTR | CVR | CPC (VND) | CPA (VND) | ROAS |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Q2 | 708,158 | 4,326 | 2.54% | 0.611% | 1,717 | 281,125 | 1.51× |
-| Q3 | 1,540,724 | 5,781 | 3.08% | 0.375% | 1,280 | 341,229 | 1.16× |
-| Q4 | 1,059,803 | 11,708 | 3.33% | 1.105% | 1,200 | 108,658 | 4.62× |
-
-**Key findings**
-
-- Q3 spend rose 62.2% versus Q2, but revenue rose only 24.2%. Cheaper clicks did not translate into cheaper orders: CVR fell and CPA rose.
-- Channel mix contributed +0.093× ROAS, but within-channel efficiency declined by 0.447×. Facebook ROAS fell from 1.69× to 0.715×.
-- Retargeting returned 5.98× across 31 campaigns. The 45+ all-gender audience reached 1.159% CVR, but only across three campaigns.
-
-**Recommendations**
-
-- Reconcile purchase tracking; test mobile product pages and earlier shipping-fee visibility. Track add-to-cart, checkout completion, CVR and CPA against a control. The available campaign data cannot isolate the cause of the CVR decline.
-- Use a holdout and frequency cap before scaling retargeting; repeat the 45+ audience test with matched conditions.
+**Action:** Review Awareness coverage goals and test a gradual shift in budget. Check conversion tracking and CVR before scaling.
 
 ## 3. Budget Optimization
 
-![Budget Optimization](dashboard/budget-2024.png)
+**What should we test?** Shift 5 or 10 percentage points of total spend from Awareness to Retargeting, keeping overall spend and the Performance budget unchanged.
 
-Total media spend is held at VND 5.628B. The scenarios shift a percentage of Facebook spend to Google, keeping TikTok and Zalo unchanged and using historical channel ROAS.
-
-| Scenario | Facebook → Google | Estimated revenue | Estimated ROAS | Revenue change |
+| Scenario | Budget shifted (VND) | Estimated revenue (VND) | Estimated ROAS | Estimated revenue change (VND) |
 |---|---:|---:|---:|---:|
-| Baseline (0%) | 0 | 11.832B | 2.102× | 0 |
-| Conservative (5%) | 159.46M | 12.038B | 2.139× | +206.65M |
-| Optimized (10%) | 318.91M | 12.245B | 2.176× | +413.30M |
+| Current | 0 | 11.83B | 2.10× | — |
+| 5 points | 281.4M | 13.39B | 2.38× | +1.56B |
+| 10 points | 562.8M | 14.96B | 2.66× | +3.13B |
 
-**Campaign efficiency** (median spend: VND 34.01M; ROAS target: 3×)
+The dashboard also separates high-spend campaigns below 3× into conversion-oriented and Reach-objective groups for review.
 
-| Spend / ROAS | Campaigns | ROAS | Action |
-|---|---:|---:|---|
-| High / High | 13 | 7.23× | Maintain; scale gradually |
-| Low / High | 18 | 5.49× | Test scaling |
-| High / Low | 60 | 0.99× | Prioritize review of VND 3.33B spend |
-| Low / Low | 55 | 0.95× | Review objectives before pausing |
+**Action:** Start with 5 points; review weekly ROAS, CVR, frequency and new audience reach before considering 10 points. Assess Reach campaigns against their coverage goals rather than ROAS alone.
 
-**Recommendations**
-
-- Start with the 5% transfer and test incremental contribution against a control. Consider 10% only after results support scaling.
-- Review high-spend, low-ROAS campaigns first; check assisted conversions before reducing awareness budgets.
-- Budget reallocation alone does not reach the 3× target. Improve conversion efficiency alongside the pilot.
-
-These estimates assume stable channel returns, not realized revenue uplift. ROAS measures attributed revenue before operating costs; margin, fulfillment and returns should guide the final decision.
+Estimates assume constant historical ROAS by campaign type. Retargeting audiences are limited, so actual gains may be lower. Even the 10-point scenario remains below 3×. Weekly and new-audience measures require additional data.
